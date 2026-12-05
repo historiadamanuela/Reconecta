@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Reconecta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
+    <style>
+      /* Paleta clara: off white, rosa clarinho, branco e laranja claro.
+         Verde só para os dias concluídos no calendário e nos checks.
+         Fonte Nunito, limpa e moderna, fácil de ler no celular.
+         Textos centralizados e curtos, uma dobra de cada cor. */
+      :root{
+        color-scheme:light;
+        --offwhite:#FDF8F1;
+        --white:#FFFFFF;
+        --pink-bg:#FDECEF;
+        --pink:#F7CBD6;
+        --pink-strong:#BC4665;
+        --orange-bg:#FDEBD7;
+        --orange:#F0A35E;
+        --orange-strong:#A85A14;
+        --green:#3F9E57;
+        --green-dark:#2F7D43;
+        --green-bg:#E4F4E6;
+        --ink:#46312A;
+        --ink-soft:#71564B;
+        --muted:#A0806F;
+        --line:#F1DECB;
+        --shadow:0 8px 24px rgba(180,110,60,.14);
+        --radius:22px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+        *{animation:none!important;transition:none!important}
+      }
+      body{
+        margin:0;
+        background:var(--offwhite);
+        color:var(--ink);
+        font-family:Nunito,system-ui,-apple-system,Segoe UI,sans-serif;
+        font-size:19px;
+        line-height:1.55;
+        text-align:center;
+        -webkit-font-smoothing:antialiased;
+      }
+      button{font-family:inherit;cursor:pointer}
+      button:focus-visible, a:focus-visible{outline:3px solid var(--pink-strong);outline-offset:3px;border-radius:12px}
+
+      /* ===== Dobras separadas por cor ===== */
+      .dobra{padding:30px 16px 36px}
+      .dobra-inner{max-width:680px;margin:0 auto}
+      .dobra-topo{background:var(--offwhite);padding-top:26px}
+      .dobra-cal{background:var(--pink-bg)}
+      .dobra-dia{background:var(--white)}
+      .dobra-fim{background:var(--orange-bg)}
+
+      /* ===== Topo ===== */
+      .dias-label{
+        display:inline-block;background:var(--pink);color:var(--pink-strong);
+        font-weight:900;font-size:15px;letter-spacing:.04em;
+        padding:8px 16px;border-radius:999px;margin-bottom:14px;
+      }
+      h1{
+        font-weight:900;font-size:40px;line-height:1.12;margin:0 0 12px;letter-spacing:-.01em;
+      }
+      .topo-texto{font-size:20px;color:var(--ink-soft);margin:0 auto;max-width:46ch}
+      .topo-texto strong{color:var(--ink)}
+
+      /* ===== Mini calendário ===== */
+      .cal-titulo{font-size:26px;font-weight:900;margin:0 0 6px}
+      .cal-dica{color:var(--ink-soft);font-size:17px;font-weight:700;margin:0 0 18px}
+      .calendario{
+        display:grid;grid-template-columns:repeat(7,1fr);gap:8px;
+        background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+        padding:14px;box-shadow:var(--shadow);
+      }
+      @media (max-width:480px){
+        .calendario{grid-template-columns:repeat(4,1fr);gap:10px}
+      }
+      .cal-btn{
+        min-height:56px;border-radius:14px;border:2px solid var(--line);
+        background:var(--offwhite);color:var(--ink);
+        font-size:16px;font-weight:900;line-height:1.15;padding:8px 2px;
+        transition:border-color .15s ease, background .15s ease, transform .15s ease;
+      }
+      .cal-btn:active{transform:scale(.96)}
+      .cal-btn.selecionado{border-color:var(--orange);background:var(--orange-bg);color:var(--orange-strong)}
+      .cal-btn.feito{background:var(--green);border-color:var(--green);color:#fff}
+      .cal-btn.feito.selecionado{border-color:var(--orange-strong)}
+      .cal-legenda{margin:14px 0 0;font-size:16px;font-weight:700;color:var(--ink-soft)}
+      .cal-legenda .bolinha-verde{
+        display:inline-block;width:14px;height:14px;border-radius:50%;
+        background:var(--green);vertical-align:-2px;margin-right:6px;
+      }
+
+      /* ===== Detalhe do dia ===== */
+      .detalhe{
+        background:var(--offwhite);border:1px solid var(--line);
+        border-radius:28px;box-shadow:var(--shadow);overflow:hidden;text-align:center;
+      }
+      .detalhe-cab{background:var(--pink);color:var(--ink);padding:24px 22px}
+      .detalhe-cab .k{font-weight:900;font-size:16px;letter-spacing:.05em;color:var(--pink-strong)}
+      .detalhe-cab h2{font-size:31px;line-height:1.18;margin:6px 0 0;font-weight:900}
+      .detalhe-corpo{padding:24px 22px 28px}
+      .mini-texto{font-size:21px;line-height:1.6;color:var(--ink);margin:0 auto;max-width:52ch}
+
+      .especial{
+        background:var(--orange-bg);border-radius:20px;
+        padding:22px;margin:20px 0 4px;
+      }
+      .especial .rotulo{font-weight:900;color:var(--orange-strong);font-size:16px;letter-spacing:.04em;margin:0 0 10px}
+      .especial p{font-style:italic;font-size:20px;line-height:1.65;margin:0;color:var(--ink)}
+      .especial p + p{margin-top:12px}
+      .poema p{margin:2px 0}
+      .parabens{
+        margin-top:16px;font-style:normal!important;
+        font-size:19px!important;line-height:1.6!important;
+      }
+
+      .escolha-titulo{font-size:22px;font-weight:900;margin:26px 0 4px}
+      .escolha-sub{color:var(--muted);font-size:17px;font-weight:700;margin:0 0 14px}
+      .opcoes{display:flex;flex-direction:column;gap:14px}
+      .opcao{
+        width:100%;text-align:center;display:flex;gap:12px;align-items:center;justify-content:center;
+        background:var(--white);border:2px solid var(--line);border-radius:20px;
+        padding:18px;min-height:64px;color:var(--ink);
+        font-size:19px;line-height:1.5;font-weight:600;
+        transition:border-color .15s ease, background .15s ease;
+      }
+      .opcao .bolinha{
+        flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+        border:3px solid var(--muted);display:flex;align-items:center;justify-content:center;
+        font-size:20px;font-weight:900;color:#fff;background:transparent;
+      }
+      .opcao.escolhida{border-color:var(--green);background:var(--green-bg)}
+      .opcao.escolhida .bolinha{background:var(--green);border-color:var(--green);color:#fff}
+      .opcao .letra{font-weight:900;color:var(--pink-strong);margin-right:2px}
+
+      .permissao{
+        margin-top:22px;background:var(--pink-bg);border-radius:18px;padding:18px 20px;
+        font-size:19px;line-height:1.6;color:var(--ink-soft);
+      }
+      .permissao strong{color:var(--ink)}
+
+      /* ===== Check da noite ===== */
+      .noite{
+        margin-top:22px;border:2px dashed var(--pink-strong);border-radius:20px;padding:22px 20px;
+        background:var(--pink-bg);
+      }
+      .noite .hora{font-size:24px;font-weight:900;margin:0 0 8px;color:var(--pink-strong)}
+      .noite p{margin:0 0 18px;font-size:19px;line-height:1.6;color:var(--ink)}
+      .btn-check{
+        width:100%;min-height:68px;border:none;border-radius:18px;
+        background:var(--pink-strong);color:#fff;font-size:22px;font-weight:900;
+        padding:16px;box-shadow:0 8px 20px rgba(188,70,101,.25);
+      }
+      .btn-check.feito{background:var(--green)}
+      .btn-desfazer{
+        width:100%;margin-top:12px;min-height:52px;border-radius:14px;
+        background:transparent;border:2px solid var(--line);color:var(--muted);
+        font-size:17px;font-weight:800;
+      }
+
+      .incentivo{
+        display:none;margin-top:22px;background:var(--green-bg);border:1px solid var(--green);
+        border-radius:20px;padding:24px 22px;
+      }
+      .incentivo.mostra{display:block;animation:aparece .45s ease}
+      @keyframes aparece{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      .incentivo .grande{font-size:26px;line-height:1.4;font-weight:900;margin:0 0 10px;color:var(--ink)}
+      .incentivo p{margin:0;font-size:18px;color:var(--ink-soft)}
+
+      .navegacao{display:flex;gap:12px;margin-top:24px}
+      .navegacao button{
+        flex:1;min-height:58px;border-radius:16px;font-size:18px;font-weight:900;
+        border:2px solid var(--line);background:var(--white);color:var(--ink);padding:12px;
+      }
+      .navegacao button:disabled{opacity:.4;cursor:default}
+      .navegacao .prox{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+      /* ===== Progresso (no fim) ===== */
+      .progresso{
+        background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+        padding:22px;box-shadow:var(--shadow);
+      }
+      .progresso .num{font-size:26px;font-weight:900;display:block}
+      .progresso .de{font-size:17px;color:var(--muted);font-weight:700}
+      .barra{height:18px;background:var(--offwhite);border-radius:999px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
+      .barra .preenche{height:100%;width:0%;background:var(--green);border-radius:999px;transition:width .5s ease}
+      .progresso .frase{margin:12px 0 0;font-size:18px;color:var(--ink-soft)}
+      .progresso .frase strong{color:var(--green-dark)}
+
+      .bonito{
+        font-style:italic;font-size:22px;line-height:1.55;color:var(--ink-soft);margin:26px auto 20px;max-width:48ch;
+      }
+      .btn-recomecar{
+        min-height:58px;padding:14px 28px;border-radius:16px;font-size:18px;font-weight:900;
+        background:transparent;border:2px solid var(--pink-strong);color:var(--pink-strong);
+      }
+      .btn-recomecar.confirmando{background:var(--pink-strong);color:#fff}
+      .aviso{font-size:16px;color:var(--ink-soft);margin-top:14px;font-weight:700}
+      .salvo{font-size:15px;color:var(--muted);margin-top:22px;font-weight:700}
+    </style>
+  </head>
+  <body>
+
+    <header class="dobra dobra-topo">
+      <div class="dobra-inner">
+        <span class="dias-label">21 DIAS · UM DIA DE CADA VEZ</span>
+        <h1>Reconecta</h1>
+        <p class="topo-texto">Um plano simples pra você <strong>se reencontrar como mulher</strong>. Só <strong>10 a 15 minutos por dia</strong>, do jeito que couber no seu dia.</p>
+      </div>
+    </header>
+
+    <section class="dobra dobra-cal" aria-label="Calendário dos 21 dias">
+      <div class="dobra-inner">
+        <h2 class="cal-titulo">Seus 21 dias</h2>
+        <p class="cal-dica">Toque no dia em que você está pra ver o que fazer hoje.</p>
+        <div class="calendario" id="calendario"></div>
+        <p class="cal-legenda"><span class="bolinha-verde" aria-hidden="true"></span>Verde é dia concluído, com check feito.</p>
+      </div>
+    </section>
+
+    <section class="dobra dobra-dia">
+      <div class="dobra-inner">
+        <div class="detalhe" id="detalhe" aria-label="Detalhe do dia selecionado"></div>
+      </div>
+    </section>
+
+    <section class="dobra dobra-fim">
+      <div class="dobra-inner">
+        <div class="progresso" aria-label="Seu progresso">
+          <span class="num" id="progNum">0 de 21 dias</span>
+          <span class="de" id="progPct">0% do caminho</span>
+          <div class="barra" role="progressbar" aria-label="Progresso dos 21 dias" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" id="progBarraWrap">
+            <div class="preenche" id="progBarra"></div>
+          </div>
+          <p class="frase" id="progFrase">Comece pelo dia 1, sem pressa. Um dia de cada vez já é muito.</p>
+        </div>
+
+        <p class="bonito">Você não precisa terminar perfeito. Precisa só continuar voltando pra você, um dia de cada vez.</p>
+        <button type="button" class="btn-recomecar" id="btnRecomecar">Recomeçar os 21 dias</button>
+        <p class="aviso" id="avisoRecomecar" hidden>Toque de novo no botão pra apagar todos os checks e começar do dia 1. Sem culpa: recomeçar também faz parte.</p>
+        <p class="salvo">Seu progresso fica salvo neste celular. Trocar de aparelho ou limpar os dados do navegador apaga os checks.</p>
+      </div>
+    </section>
+
+    <script>
+      var FRASES_INCENTIVO = [
+        "Você está conseguindo, um dia de cada vez.",
+        "Isso vai ser bom pra todos aí em casa, inclusive pra você.",
+        "Não tenha culpa de se cuidar. Isso é lindo.",
+        "Você está fazendo algo lindo por você.",
+        "Mãe que se cuida também cuida melhor. E merece ser cuidada.",
+        "Você não precisa dar conta de tudo pra merecer esse momento.",
+        "Olha quanta coisa você já fez. Continue, no seu ritmo.",
+        "Você está voltando pra você, e isso muda tudo ao redor.",
+        "O cuidado de hoje é carinho que fica pra amanhã.",
+        "Você merece esse cuidado, sem precisar pedir desculpa por ele.",
+        "Cada dia feito é uma prova: você continua aí, inteira.",
+        "Se cuidar não te afasta deles. Te devolve pra eles, mais leve.",
+        "Você está se escolhendo um pouquinho por dia. Isso é enorme.",
+        "Respirar, parar e se olhar também é cuidar da família.",
+        "Você é uma mãe incrível, e também é uma mulher que merece atenção."
+      ];
+
+      var DIAS = [
+        { n:1, titulo:"Respirar antes de tudo",
+          texto:"Hoje é só parar 10 minutos e lembrar que você existe, além da lista de tarefas. Com eles por perto ou sem eles, sem se sentir sobrecarregada.",
+          opcoes:[
+            "Tome um café com calma por 10 minutos. Deixe as crianças com seu marido, sua mãe ou sua rede de apoio. Se não tiver ninguém, faça com eles por perto, eles brincando e você sem pressa.",
+            "Tome um banho com calma, porta fechada, enquanto alguém fica com eles. Se estiver sozinha, banho com eles por perto, sem pressa de sair.",
+            "Faça uma caminhada no quarteirão com música no fone. Crianças no carrinho ou de mão dada, junto com você.",
+            "Faça uma hidratação especial no cabelo com o creme que você já tem em casa. Prenda, deixe agir enquanto brinca com eles por perto, depois enxágue com calma."
+          ]},
+        { n:2, titulo:"Sem culpa de se cuidar",
+          texto:"Cuidar de você não tira nada deles. Mãe cansada não é mãe ruim, é mãe que precisa de ar.",
+          opcoes:[
+            "Leia em voz alta, três vezes, bem devagar: cuidar de mim não tira nada deles.",
+            "Escreva 3 linhas num papel ou no celular: o que eu preciso hoje, só hoje.",
+            "Peça 15 minutos pra alguém da sua rede de apoio. Se não tiver ninguém hoje, faça 10 minutos com eles por perto, você no sofá e eles brincando.",
+            "Passe um batom que você ama e se olhe no espelho por 1 minuto. Só pra você, mesmo sem sair de casa."
+          ]},
+        { n:3, titulo:"Meu corpo também é meu",
+          texto:"Seu corpo carregou, cuidou e acordou de noite tantas vezes. Hoje ele só pede 10 minutos de carinho, sem cobrança.",
+          opcoes:[
+            "Alongue 10 minutos no chão da sala, com as crianças por perto. Eles podem alongar junto com você.",
+            "Dance 2 músicas na cozinha, com eles. Vale rir, vale errar o passo.",
+            "Coma sentada, sem pressa, mesmo que seja com eles na mesa. Hoje a refeição também é o seu momento.",
+            "Faça uma esfoliação corporal rápida no banho, com o que você tiver em casa. Saia do banho se sentindo renovada e cheirosa."
+          ]},
+        { n:4, titulo:"Me olhar no espelho com carinho",
+          texto:"Não é sobre voltar a ser quem você era. É sobre se reconhecer de novo, do jeito que você está hoje.",
+          opcoes:[
+            "Passe batom e arrume o cabelo, só pra você, mesmo que não vá sair de casa.",
+            "Vista uma roupa que te faz bem, não só a mais prática de sempre.",
+            "Faça 2 minutos de maquiagem, com a criança no colo se precisar, rindo junto.",
+            "Passe aquele perfume que você guarda pra ocasiões especiais, só pra ficar em casa. Você também é uma ocasião especial."
+          ]},
+        { n:5, titulo:"Silêncio, mesmo que por pouco",
+          texto:"Silêncio não é luxo, é necessidade. E 10 minutos já contam, com a casa do jeito que ela está.",
+          opcoes:[
+            "Fique 10 minutos sem tela, só respirando, com as crianças brincando por perto.",
+            "Sente na varanda ou perto da janela e olhe o céu, com eles no colo se precisar.",
+            "Ouça uma música antiga que você amava antes dos filhos, do começo ao fim.",
+            "Vista aquela blusa que estava guardada pra um dia especial. Hoje é o dia especial, mesmo ficando em casa com eles."
+          ]},
+        { n:6, titulo:"Pedir ajuda sem brigar",
+          texto:"Pedir não é fraqueza. É dizer com calma: eu também preciso. Hoje você pratica pedir direto, sem rodeio e sem briga.",
+          opcoes:[
+            "Diga com calma pro seu marido, sua mãe ou sua rede de apoio: preciso de 15 minutos, você fica com eles?",
+            "Troque 15 minutos com seu parceiro: ele fica com as crianças, depois você fica. Sem conta e sem briga.",
+            "Se estiver sozinha hoje, faça 10 minutos com eles por perto, sem culpa. Isso também conta, e conta muito.",
+            "Faça uma maquiagem rápida de 5 minutos, do seu jeito, só o que te faz sentir bonita hoje. Com eles brincando do seu lado."
+          ]},
+        { n:7, titulo:"Uma pausa pra ler e respirar",
+          texto:"Hoje o dia é mais leve. Leia o texto abaixo com calma e depois escolha uma opção de descanso.",
+          especial:{ rotulo:"PRA LER COM CALMA · FIM DA PRIMEIRA SEMANA",
+            paragrafos:["Tem dias que a gente segura tudo sozinha. E tem dias que a gente só precisa ouvir: você não está sozinha nisso. Você está cansada, não está falhando. Você está fazendo o melhor que consegue com o que tem hoje. E isso já é muito.",
+            "Descansar também é cuidar. Parar também é amar. Hoje, se permita só respirar."]},
+          opcoes:[
+            "Deite 15 minutos sem culpa, enquanto alguém fica com eles, ou aproveite enquanto eles dormem.",
+            "Durma 30 minutos mais cedo hoje. A louça e a lista esperam.",
+            "Não faça nada por 10 minutos, de propósito, com eles por perto. Só fique, sem resolver nada.",
+            "Coloque sua playlist favorita pra tocar por 10 minutos. As crianças esperam um pouquinho, e se quiserem, dancem juntos com você."
+          ]},
+        { n:8, titulo:"No lugar do grito",
+          texto:"Gritar não te faz uma mãe ruim. Te faz uma mãe exausta. Dá pra tentar diferente, uma vez por dia, sem se cobrar perfeição.",
+          opcoes:[
+            "Na hora de desligar a tela, avise antes: mais 2 vídeos e a gente desliga. E deixe a criança apertar o botão de desligar.",
+            "Abaixe, olhe no olho da criança e fale baixo, bem perto. A voz baixa alcança onde o grito não alcança.",
+            "Quando vier a birra, diga com calma: eu sei que você está bravo, eu estou aqui. E respire junto com ele.",
+            "Coma aquele chocolate que você gosta, sentada e com calma, sem pressa e sem culpa. Esse pedacinho é só seu."
+          ]},
+        { n:9, titulo:"Manhã sem correria",
+          texto:"A manhã não precisa ser perfeita. Só um pouco mais leve que ontem. Um preparo pequeno na noite anterior muda tudo.",
+          opcoes:[
+            "Monte um quadro simples da manhã na geladeira, com desenhos da rotina, e deixe a criança marcar o que já fez.",
+            "Separe a roupa de amanhã na noite anterior, a sua e a deles. Cinco minutos hoje poupam correria amanhã.",
+            "Acorde 10 minutos antes, sem correria, com eles ainda dormindo ou acordando com calma junto com você.",
+            "Faça um vídeo de fit dance de 10 minutos na sala. Eles podem tentar imitar do seu lado. Vale rir muito e errar o passo."
+          ]},
+        { n:10, titulo:"Hora de dormir com mais calma",
+          texto:"A hora de dormir não precisa ser uma batalha. Um roteiro fixo, sempre igual, acalma eles e acalma você.",
+          opcoes:[
+            "Siga o mesmo roteiro toda noite: banho, pijama e uma história de 5 minutos. Sempre na mesma ordem.",
+            "Quando pedirem só mais uma história, responda com carinho: essa é a última de hoje, amanhã tem outra esperando você.",
+            "Quando pedirem água de novo, leve com calma e feche o roteiro: toma aqui, agora é hora de dormir, eu estou aqui pertinho.",
+            "Hidrate bem o rosto e o corpo depois do banho, passando o creme devagar, como um carinho em você mesma."
+          ]},
+        { n:11, titulo:"Quinze minutos sem tela",
+          texto:"Você não precisa inventar uma brincadeira elaborada. Só estar ali, 15 minutos, de verdade, com eles.",
+          opcoes:[
+            "Brinque com panela e colher na cozinha, deixando eles participarem do jeito deles.",
+            "Desenhe junto no chão, sem corrigir o desenho e sem olhar o celular.",
+            "Brinque de esconde-esconde dentro de casa, no quarto ou na sala.",
+            "Arrume o cabelo de um jeito diferente hoje: um coque bonito, uma trança ou solto com um acessório que você gosta."
+          ]},
+        { n:12, titulo:"Um momento só com um filho",
+          texto:"Dez minutos só com um deles valem mais que o dia inteiro correndo atrás de tudo. É nesses minutos que ele se sente visto, e você também.",
+          opcoes:[
+            "Brinque por 10 minutos da brincadeira que ele escolher, sem mudar as regras.",
+            "Leia uma história no colo, com calma, até o fim.",
+            "Pergunte no fim do dia: o que foi mais legal hoje? E ouça a resposta inteira, sem interromper.",
+            "Faça as unhas ou só hidrate bem as mãos e passe um esmalte que você gosta, enquanto eles brincam perto de você."
+          ]},
+        { n:13, titulo:"Menos repetição, menos cansaço",
+          texto:"Você não precisa repetir 10 vezes a mesma coisa. O quadro, o jogo e a calma também fazem parte do pedido.",
+          opcoes:[
+            "Peça uma vez, espere um pouco, e depois ajude a começar. Sem repetir emendado e sem elevar a voz.",
+            "Transforme a tarefa em jogo: quem guarda primeiro? E entre na brincadeira junto.",
+            "Deixe um quadro visual, com desenhos das tarefas, fazer o pedido por você. Aponte pra ele com calma.",
+            "Faça uma máscara facial, aquela guardada na gaveta ou uma caseira simples. Deixe agir enquanto você conta uma história pra eles."
+          ]},
+        { n:14, titulo:"Respirar antes de explodir",
+          texto:"Hoje o dia é de respiro. Leia o texto abaixo com calma e depois escolha uma forma de se dar 1 minuto antes de responder.",
+          especial:{ rotulo:"PRA LER COM CALMA · FIM DA SEGUNDA SEMANA",
+            paragrafos:["Você não precisa ser a mãe calma o tempo todo. Você só precisa de um minuto pra respirar antes de responder. Um minuto não te faz menos mãe. Te faz uma mãe que está aprendendo a se cuidar no meio do caos. E isso é lindo.",
+            "A calma nasce desse minuto que você se dá, de novo e de novo, até virar costume. Você está aprendendo. E aprender, no meio da exaustão, é um ato de coragem."]},
+          opcoes:[
+            "Saia do cômodo por 1 minuto, respire fundo e volte. As crianças ficam seguras e você volta mais calma.",
+            "Beba um copo de água bem devagar antes de responder. Dê esse tempo pro seu corpo.",
+            "Diga com calma: mamãe precisa de 1 minuto, já volto. E volte mesmo, como prometeu.",
+            "Passe um batom da cor que te faz sentir poderosa e tire uma foto só pra você guardar e se lembrar de como você é bonita."
+          ]},
+        { n:15, titulo:"Uma pergunta hoje à noite",
+          texto:"Vocês não precisam de uma viagem nem de uma noite fora. Precisam de 10 minutos e uma pergunta que não seja sobre conta, fralda ou escola. Depois que as crianças dormirem.",
+          opcoes:[
+            "Pergunte pra ele: o que a rotina tirou da gente que você mais quer de volta?",
+            "Pergunte pra ele: qual fase nossa você viveria de novo, igualzinha?",
+            "Pergunte pra ele: do que você mais sentiu falta de mim hoje?",
+            "Vista uma roupa confortável, mas que te faz sentir bonita hoje à noite. Não precisa ser só o pijama de sempre."
+          ]},
+        { n:16, titulo:"Um gesto sem pressão",
+          texto:"Intimidade não começa com cobrança. Começa com um abraço demorado no corredor, sem pressa e sem placar.",
+          opcoes:[
+            "Dê um abraço demorado no seu parceiro, no meio do dia, sem motivo e sem pressa de soltar.",
+            "Faça uma massagem de 10 minutos nele, depois que as crianças dormirem, e combine uma de volta outro dia.",
+            "Deixe um bilhete no espelho ou na geladeira com estas palavras: senti sua falta hoje. Simples assim.",
+            "Faça uma esfoliação nos pés e hidrate bem. Depois sente com os pés pra cima por 10 minutos, você merece esse descanso."
+          ]},
+        { n:17, titulo:"Encontro em casa",
+          texto:"Um encontro não precisa de babá nem de dinheiro. Precisa de 30 minutos e vocês dois, depois que eles dormem.",
+          opcoes:[
+            "Façam um piquenique na sala, com o que já tem em casa, numa toalha estendida no chão.",
+            "Vejam um filme ou um episódio juntos, com pipoca, no sofá, sem celular do lado.",
+            "Façam uma entrevista de 10 perguntas, um pro outro, sobre sonhos, medos e lembranças boas.",
+            "Faça uma maquiagem leve e arrume o cabelo pro encontro em casa de hoje, como você fazia quando vocês namoravam."
+          ]},
+        { n:18, titulo:"Conversar sem brigar",
+          texto:"Falar sem brigar não é falar bonito. É falar o que você sente, sem acusar, e ouvir sem interromper. Um assunto por vez.",
+          opcoes:[
+            "Use esta ordem pra falar: quando isso acontece, eu me sinto assim, e eu preciso disso. Sem trazer assuntos antigos.",
+            "Diga com calma: hoje estou muito cansada, você consegue fazer o jantar? Pedir direto também é carinho.",
+            "Falem 5 minutos cada um, sem interromper. Quem ouve, só ouve. Depois troca.",
+            "Coloque seu perfume favorito antes da conversa de hoje à noite. Se arrumar pra esse momento também é um carinho com você."
+          ]},
+        { n:19, titulo:"Combinado da semana",
+          texto:"Dividir não é pedir ajuda. É lembrar que a casa é dos dois, e os filhos também. Um combinado simples tira peso da sua cabeça a semana inteira.",
+          opcoes:[
+            "Dividam 3 tarefas da semana: quem faz o quê, e quando. Anotem num papel na geladeira.",
+            "Façam uma conversa de 10 minutos no domingo: o que mais pesou essa semana, pros dois lados?",
+            "Agradeça 1 coisa que ele fez essa semana, em voz alta, olhando pra ele.",
+            "Faça uma hidratação rápida nas mãos e uma massagem nos seus próprios ombros por 5 minutos. Você carrega muito peso aí."
+          ]},
+        { n:20, titulo:"Saudade de quem eu era",
+          texto:"Você não perdeu quem você era. Ela só estava ocupada demais cuidando de todo mundo. Hoje você vai ao encontro dela, sem saudade triste.",
+          opcoes:[
+            "Olhe uma foto antiga sua e lembre, com carinho, quem você era naquela fase e o que amava fazer.",
+            "Faça 1 coisa que você amava antes dos filhos, nem que seja por 10 minutos, com eles por perto se precisar.",
+            "Escreva num papel: quem eu quero ser nessa fase da minha vida? Sem pressa de responder tudo hoje.",
+            "Vista uma roupa de antes dos filhos que te faz lembrar de você e se olhe no espelho com carinho, sem cobrança nenhuma."
+          ]},
+        { n:21, titulo:"Reencontro",
+          texto:"Você chegou ao dia 21. Leia o poema abaixo com calma e sinta cada linha. Depois escolha como quer fechar este ciclo.",
+          especial:{ rotulo:"POEMA DO SEU REENCONTRO · DIA 21", poema:true,
+            paragrafos:[
+              "Você acordou tantas vezes no meio da noite.",
+              "Segurou choro, febre, medo e cansaço.",
+              "E mesmo assim, você ficou.",
+              "Você não voltou a ser quem era.",
+              "Você virou alguém maior.",
+              "Mãe, mulher, esposa, você.",
+              "Com olheira, com amor, com força.",
+              "Hoje, olhe pra você com carinho.",
+              "Você se reencontrou.",
+              "E se precisar, recomece.",
+              "Quantas vezes for preciso.",
+              "Você está conseguindo.",
+              "E isso é lindo."
+            ],
+            parabens:"Parabéns por chegar até aqui. Você fez algo lindo por você, e isso vai ser bom pra todos aí em casa. Cuidar de você não tira nada de ninguém: só devolve uma mulher mais inteira pra sua família e pra sua própria vida. Se quiser, recomece do dia 1, quantas vezes precisar. Esse reencontro não tem prazo. Ele é seu."},
+          opcoes:[
+            "Repita o dia que mais te fez bem nesses 21 dias, do seu jeito.",
+            "Escolha 3 coisas dessa jornada pra continuar na sua rotina, sem cobrança.",
+            "Escreva uma carta curta pra você mesma começando com estas palavras: eu voltei. Guarde pra reler nos dias difíceis.",
+            "Se arrume do jeito que você mais se sente bonita hoje: cabelo arrumado, batom, seu perfume favorito e sua roupa preferida. Hoje é dia de celebrar você."
+          ]}
+      ];
+
+      var CHAVE = "reencontro21_v1";
+      var estado = { feitos:{}, escolhidas:{}, atual:1, fraseIdx:{} };
+
+      function carregar(){
+        try{
+          var salvo = localStorage.getItem(CHAVE);
+          if(salvo){
+            var dados = JSON.parse(salvo);
+            if(dados && typeof dados === "object"){
+              estado.feitos = dados.feitos || {};
+              estado.escolhidas = dados.escolhidas || {};
+              estado.atual = dados.atual || 1;
+              estado.fraseIdx = dados.fraseIdx || {};
+            }
+          }
+        }catch(e){ /* armazenamento indisponível: segue só na sessão */ }
+      }
+      function salvar(){
+        try{ localStorage.setItem(CHAVE, JSON.stringify(estado)); }catch(e){}
+      }
+
+      function totalFeitos(){
+        var c = 0;
+        for(var k in estado.feitos){ if(estado.feitos[k]) c++; }
+        return c;
+      }
+
+      function montarCalendario(){
+        var cont = document.getElementById("calendario");
+        var html = "";
+        DIAS.forEach(function(d){
+          html += "<button type=button class=cal-btn data-dia=" + d.n + " aria-label=\"Dia " + d.n + ": " + d.titulo + "\">Dia " + d.n + "</button>";
+        });
+        cont.innerHTML = html;
+        cont.querySelectorAll(".cal-btn").forEach(function(b){
+          b.addEventListener("click", function(){
+            selecionarDia(parseInt(b.getAttribute("data-dia"), 10), true);
+          });
+        });
+      }
+
+      function atualizarCalendarioEProgresso(){
+        var feitos = totalFeitos();
+        document.getElementById("progNum").textContent = feitos + " de 21 dias";
+        var pct = Math.round(feitos / 21 * 100);
+        document.getElementById("progPct").textContent = pct + "% do caminho";
+        document.getElementById("progBarra").style.width = pct + "%";
+        document.getElementById("progBarraWrap").setAttribute("aria-valuenow", feitos);
+        var frase = document.getElementById("progFrase");
+        if(feitos === 0){
+          frase.innerHTML = "Comece pelo <strong>dia 1</strong>, sem pressa. Um dia de cada vez já é muito.";
+        } else if(feitos < 7){
+          frase.innerHTML = "Você já começou, e isso é o passo mais difícil. <strong>Continue, no seu ritmo.</strong>";
+        } else if(feitos < 14){
+          frase.innerHTML = "Primeira semana vencida. <strong>Você está conseguindo.</strong>";
+        } else if(feitos < 21){
+          frase.innerHTML = "Você já passou da metade faz tempo. <strong>Falta pouco, e você não está sozinha.</strong>";
+        } else {
+          frase.innerHTML = "<strong>Você completou os 21 dias.</strong> Parabéns, de verdade. Recomece quando quiser, esse caminho é seu.";
+        }
+        document.querySelectorAll(".cal-btn").forEach(function(b){
+          var n = parseInt(b.getAttribute("data-dia"), 10);
+          b.classList.toggle("feito", !!estado.feitos[n]);
+          b.classList.toggle("selecionado", n === estado.atual);
+        });
+      }
+
+      function fraseDoDia(n){
+        if(typeof estado.fraseIdx[n] !== "number"){
+          estado.fraseIdx[n] = (n * 5 + totalFeitos()) % FRASES_INCENTIVO.length;
+        }
+        return FRASES_INCENTIVO[estado.fraseIdx[n]];
+      }
+
+      function renderDetalhe(){
+        var d = DIAS[estado.atual - 1];
+        var el = document.getElementById("detalhe");
+        var feito = !!estado.feitos[d.n];
+        var escolhidas = estado.escolhidas[d.n] || [];
+        var letras = ["A", "B", "C", "D"];
+        var html = "";
+        html += "<div class=detalhe-cab><div class=k>DIA " + d.n + " DE 21</div><h2>" + d.titulo + "</h2></div>";
+        html += "<div class=detalhe-corpo>";
+        html += "<p class=mini-texto>" + d.texto + "</p>";
+
+        if(d.especial){
+          html += "<div class=\"especial" + (d.especial.poema ? " poema" : "") + "\">";
+          html += "<p class=rotulo>" + d.especial.rotulo + "</p>";
+          d.especial.paragrafos.forEach(function(p){
+            html += "<p>" + p + "</p>";
+          });
+          if(d.especial.parabens){
+            html += "<p class=parabens>" + d.especial.parabens + "</p>";
+          }
+          html += "</div>";
+        }
+
+        html += "<h3 class=escolha-titulo>O que você vai fazer hoje</h3>";
+        html += "<p class=escolha-sub>Toque nas opções que você escolher. Pode ser uma ou todas.</p>";
+        html += "<div class=opcoes>";
+        d.opcoes.forEach(function(op, i){
+          var esc = escolhidas.indexOf(i) >= 0;
+          html += "<button type=button class=\"opcao" + (esc ? " escolhida" : "") + "\" data-opcao=" + i + " aria-pressed=" + esc + ">"
+            + "<span class=bolinha aria-hidden=true>" + (esc ? "✓" : "") + "</span>"
+            + "<span><span class=letra>" + letras[i] + ".</span> " + op + "</span>"
+            + "</button>";
+        });
+        html += "</div>";
+
+        html += "<div class=permissao><strong>Escolha uma ou todas.</strong> Se hoje não deu pra fazer nenhuma, <strong>não carregue culpa</strong>. Tudo é um processo. Volte amanhã e faça esse compromisso com você mesma.</div>";
+
+        html += "<div class=noite>";
+        html += "<p class=hora>🌙 Quando der 22h…</p>";
+        html += "<p>Quando a noite chegar e a casa acalmar, volte aqui e dê check neste dia. Fez uma opção, já conta.</p>";
+        if(feito){
+          html += "<button type=button class=\"btn-check feito\" id=btnCheck>✓ Dia " + d.n + " concluído</button>";
+          html += "<button type=button class=btn-desfazer id=btnDesfazer>Desfazer o check deste dia</button>";
+        } else {
+          html += "<button type=button class=btn-check id=btnCheck>Concluí o dia de hoje ✓</button>";
+        }
+        html += "</div>";
+
+        html += "<div class=\"incentivo" + (feito ? " mostra" : "") + "\" id=incentivo>";
+        html += "<p class=grande>" + fraseDoDia(d.n) + "</p>";
+        html += "<p>Você deu check no dia " + d.n + ". Amanhã tem mais um pouquinho de você esperando por você.</p>";
+        html += "</div>";
+
+        html += "<div class=navegacao>";
+        html += "<button type=button id=btnAnterior " + (d.n === 1 ? "disabled" : "") + ">← Dia anterior</button>";
+        html += "<button type=button class=prox id=btnProximo " + (d.n === 21 ? "disabled" : "") + ">Próximo dia →</button>";
+        html += "</div>";
+
+        html += "</div>";
+        el.innerHTML = html;
+
+        el.querySelectorAll(".opcao").forEach(function(b){
+          b.addEventListener("click", function(){
+            alternarOpcao(d.n, parseInt(b.getAttribute("data-opcao"), 10));
+          });
+        });
+        var bc = document.getElementById("btnCheck");
+        if(bc && !feito){
+          bc.addEventListener("click", function(){ darCheck(d.n); });
+        }
+        var bd = document.getElementById("btnDesfazer");
+        if(bd){
+          bd.addEventListener("click", function(){
+            delete estado.feitos[d.n];
+            salvar(); atualizarCalendarioEProgresso(); renderDetalhe();
+          });
+        }
+        var ba = document.getElementById("btnAnterior");
+        if(ba){ ba.addEventListener("click", function(){ selecionarDia(d.n - 1, true); }); }
+        var bp = document.getElementById("btnProximo");
+        if(bp){ bp.addEventListener("click", function(){ selecionarDia(d.n + 1, true); }); }
+      }
+
+      function alternarOpcao(dia, idx){
+        var lista = estado.escolhidas[dia] || [];
+        var pos = lista.indexOf(idx);
+        if(pos >= 0){ lista.splice(pos, 1); } else { lista.push(idx); }
+        estado.escolhidas[dia] = lista;
+        salvar(); renderDetalhe();
+      }
+
+      function darCheck(dia){
+        estado.feitos[dia] = true;
+        if(typeof estado.fraseIdx[dia] !== "number"){
+          estado.fraseIdx[dia] = (dia * 5 + totalFeitos()) % FRASES_INCENTIVO.length;
+        }
+        salvar(); atualizarCalendarioEProgresso(); renderDetalhe();
+        var inc = document.getElementById("incentivo");
+        if(inc){ inc.scrollIntoView({ behavior:"smooth", block:"center" }); }
+      }
+
+      function selecionarDia(n, rolar){
+        if(n < 1 || n > 21) return;
+        estado.atual = n;
+        salvar(); atualizarCalendarioEProgresso(); renderDetalhe();
+        if(rolar){
+          document.getElementById("detalhe").scrollIntoView({ behavior:"smooth", block:"start" });
+        }
+      }
+
+      var confirmando = false;
+      document.getElementById("btnRecomecar").addEventListener("click", function(){
+        var aviso = document.getElementById("avisoRecomecar");
+        if(!confirmando){
+          confirmando = true;
+          this.textContent = "Apagar tudo e recomeçar do dia 1";
+          this.classList.add("confirmando");
+          aviso.hidden = false;
+          setTimeout(function(){
+            confirmando = false;
+            var b = document.getElementById("btnRecomecar");
+            b.textContent = "Recomeçar os 21 dias";
+            b.classList.remove("confirmando");
+            aviso.hidden = true;
+          }, 6000);
+          return;
+        }
+        estado = { feitos:{}, escolhidas:{}, atual:1, fraseIdx:{} };
+        confirmando = false;
+        this.textContent = "Recomeçar os 21 dias";
+        this.classList.remove("confirmando");
+        aviso.hidden = true;
+        salvar(); atualizarCalendarioEProgresso(); renderDetalhe();
+        window.scrollTo({ top:0, behavior:"smooth" });
+      });
+
+      carregar();
+      montarCalendario();
+      atualizarCalendarioEProgresso();
+      renderDetalhe();
+    </script>
+  </body>
+</html>
